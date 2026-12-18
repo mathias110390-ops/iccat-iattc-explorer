@@ -1,0 +1,12 @@
+# Datos crudos: se descargan con descargar_datos.R
+datos_raw/
+
+# Sesiones de R
+.RData
+.Rhistory
+.Rproj.user/
+
+# Credenciales: nunca se suben
+*.token
+.Renviron
+.httr-oauth

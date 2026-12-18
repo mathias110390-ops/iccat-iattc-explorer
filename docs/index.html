@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Explorador de capturas ICCAT y CIAT</title>
+<meta name="description" content="Capturas públicas de túnidos y especies afines por país, especie, arte y año: ICCAT (Atlántico) y CIAT (Pacífico oriental).">
+<style>
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#12252f;--mute:#5d717c;--line:#d8e2e8;--accent:#0b6e8a;--c1:#0b6e8a;--c2:#e08a2c;--c3:#6b8e3a;--c4:#8a5aa8;--c5:#c4533e;--c6:#3f7f9a;--c7:#9a8a3a;--c8:#8a9aa3;--font-d:Georgia,"Times New Roman",serif;--font-b:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c171d;--panel:#13232b;--ink:#e6eef2;--mute:#8fa4af;--line:#244050;--accent:#4cb4d1;--c1:#4cb4d1;--c2:#f0a85a;--c3:#9bc063;--c4:#b88dd6;--c5:#e58a76;--c6:#7fb6cc;--c7:#cdbd63;--c8:#7d9099}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c171d;--panel:#13232b;--ink:#e6eef2;--mute:#8fa4af;--line:#244050;--accent:#4cb4d1;--c1:#4cb4d1;--c2:#f0a85a;--c3:#9bc063;--c4:#b88dd6;--c5:#e58a76;--c6:#7fb6cc;--c7:#cdbd63;--c8:#7d9099}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-b);padding:18px 14px 40px}
+h1,h2{font-family:var(--font-d);margin:0;text-wrap:balance}
+.wrap{max-width:1150px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:26px}.top p{margin:4px 0 0;color:var(--mute);font-size:13px;max-width:640px}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{font-weight:600;cursor:pointer}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tabs button{border:1px solid transparent;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:inset 0 -3px 0 var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.filters input[type=number]{width:88px}.filters select{max-width:240px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.kpi span{color:var(--mute);font-size:12px}.kpi b{font-family:var(--font-d);font-size:24px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kpi small{color:var(--mute);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.card h2{font-size:17px;margin-bottom:6px}.sub{color:var(--mute);font-size:12px;margin:0 0 8px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font:10px var(--font-b)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.hb{display:grid;grid-template-columns:minmax(110px,40%) 1fr 76px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.hb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .t{height:9px;background:var(--line);border-radius:5px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--accent)}.hb .v{font-variant-numeric:tabular-nums;color:var(--mute);text-align:right}
+.tw{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--panel)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:6px;font-size:12px;z-index:5;display:none}
+main{display:flex;flex-direction:column;gap:12px}
+footer{color:var(--mute);font-size:12px;border-top:1px solid var(--line);padding-top:10px;line-height:1.6}
+footer a{color:var(--accent)}
+.empty{color:var(--mute);padding:20px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1 id="title"></h1><p id="intro"></p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="lang" type="button" aria-label="Language">EN</button>
+      <button id="theme" type="button"></button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="iccat" aria-selected="true"></button>
+    <button role="tab" data-tab="ciat" aria-selected="false"></button>
+    <button role="tab" data-tab="cmp" aria-selected="false"></button>
+  </nav>
+  <div id="msg" class="empty"></div>
+  <main id="panel" aria-live="polite"></main>
+  <footer id="foot"></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+let L=(new URLSearchParams(location.search).get("lang")==="en")?"en":"es";
+const T={
+ es:{title:"Explorador de capturas ICCAT y CIAT",intro:"Capturas públicas de túnidos, peces pico, tiburones y especies afines por país, especie, arte y año, con los datos que publican ICCAT (Atlántico) y CIAT (Pacífico oriental).",
+  tabI:"ICCAT (Atlántico)",tabC:"CIAT (Pacífico oriental)",tabX:"Comparar océanos",load:"Cargando datos…",fail:"No se pudieron cargar los datos. Si abriste el archivo con doble clic, sírvelo con un servidor local (ver README).",
+  country:"País o bandera",all:"Todos",allC:"Todos los países",species:"Especie",gear:"Arte",type:"Tipo de captura",stock:"Stock",from:"Desde",to:"Hasta",groupBy:"Agrupar por",bySp:"Especie",byGear:"Arte",
+  total:"Captura en el período",last:"Último año",nsp:"Especies con captura",top:"Especie principal",years:"años",t:"t",
+  chartT:"Captura por año",chartS:"Toneladas, por",rankSp:"Especies",rankG:"Artes",rankS:"Total del período, t",tableT:"Detalle",tableS:"Año, especie y arte. Hasta 400 filas; el CSV trae todo.",csv:"Descargar CSV",
+  year:"Año",others:"Otras",none:"No hay capturas con estos filtros.",
+  cmpT:"La misma especie en los dos océanos",cmpS:"Toneladas por año. ICCAT: Atlántico y Mediterráneo. CIAT: Pacífico oriental.",cmpNote:"Solo países con capturas en ambas bases aparecen emparejados. El pez vela del Atlántico (ICCAT) y el del Indo-Pacífico (CIAT) son especies distintas con el mismo código.",
+  sum:"Total",light:"Tema claro",dark:"Tema oscuro",
+  foot:(i,c)=>`Fuentes: <a href="https://www.iccat.int/en/accesingdb.html">ICCAT</a>, Task I capturas nominales (T1NC), versión ${i.version}, descargada ${i.descarga.descargado}. <a href="https://www.iattc.org/en-US/Data/Public-domain">CIAT</a>, captura total estimada retenida por año, bandera, arte y especie (${c.anios[0]}–${c.anios[1]}), descargada ${c.descarga.descargado}. Son capturas declaradas o estimadas, no evaluaciones de stock. Elaborado por David Gómez Segredo.`},
+ en:{title:"ICCAT and IATTC catch explorer",intro:"Public catch data for tunas, billfishes, sharks and related species by country, species, gear and year, from ICCAT (Atlantic) and IATTC (eastern Pacific).",
+  tabI:"ICCAT (Atlantic)",tabC:"IATTC (eastern Pacific)",tabX:"Compare oceans",load:"Loading data…",fail:"Could not load the data. If you opened the file with a double click, serve it with a local web server (see README).",
+  country:"Country or flag",all:"All",allC:"All countries",species:"Species",gear:"Gear",type:"Catch type",stock:"Stock",from:"From",to:"To",groupBy:"Group by",bySp:"Species",byGear:"Gear",
+  total:"Catch in the period",last:"Last year",nsp:"Species with catch",top:"Main species",years:"years",t:"t",
+  chartT:"Catch by year",chartS:"Tonnes, by",rankSp:"Species",rankG:"Gears",rankS:"Period total, t",tableT:"Detail",tableS:"Year, species and gear. Up to 400 rows; the CSV has all of them.",csv:"Download CSV",
+  year:"Year",others:"Others",none:"No catch with these filters.",
+  cmpT:"The same species in both oceans",cmpS:"Tonnes per year. ICCAT: Atlantic and Mediterranean. IATTC: eastern Pacific.",cmpNote:"Only countries with catch in both databases are paired. Atlantic sailfish (ICCAT) and Indo-Pacific sailfish (IATTC) are different species under the same code.",
+  sum:"Total",light:"Light theme",dark:"Dark theme",
+  foot:(i,c)=>`Sources: <a href="https://www.iccat.int/en/accesingdb.html">ICCAT</a> Task I nominal catches (T1NC), version ${i.version}, downloaded ${i.descarga.descargado}. <a href="https://www.iattc.org/en-US/Data/Public-domain">IATTC</a> estimated total retained catch by year, flag, gear and species (${c.anios[0]}–${c.anios[1]}), downloaded ${c.descarga.descargado}. These are reported or estimated catches, not stock assessments. Made by David Gómez Segredo.`}};
+const t=k=>T[L][k];
+
+/* nombres */
+const SPN={YFT:["Rabil","Yellowfin tuna"],SKJ:["Listado","Skipjack tuna"],BET:["Patudo","Bigeye tuna"],ALB:["Atún blanco","Albacore"],BFT:["Atún rojo del Atlántico","Atlantic bluefin tuna"],PBF:["Atún rojo del Pacífico","Pacific bluefin tuna"],SWO:["Pez espada","Swordfish"],BUM:["Aguja azul","Blue marlin"],WHM:["Aguja blanca","White marlin"],SAI:["Pez vela del Atlántico","Atlantic sailfish"],SFA:["Pez vela","Sailfish"],SPF:["Aguja picuda","Longbill spearfish"],BLM:["Marlín negro","Black marlin"],MLS:["Marlín rayado","Striped marlin"],SSP:["Marlín trompa corta","Shortbill spearfish"],BXQ:["Marlines nep","Marlins nei"],BIL:["Peces pico nep","Billfishes nei"],BSH:["Tiburón azul","Blue shark"],SMA:["Marrajo dientuso","Shortfin mako"],POR:["Marrajo sardinero","Porbeagle"],FAL:["Tiburón jaquetón","Silky shark"],BLT:["Melva","Bullet tuna"],FRI:["Melva","Frigate tuna"],BON:["Bonito del Atlántico","Atlantic bonito"],LTA:["Bacoreta","Little tunny"],BLF:["Atún aleta negra","Blackfin tuna"],KGM:["Carite lucio","King mackerel"],SSM:["Carite","Atlantic Spanish mackerel"],BRS:["Carite pintado","Serra Spanish mackerel"],WAH:["Peto","Wahoo"],DOL:["Dorado","Common dolphinfish"],BKJ:["Barrilete negro","Black skipjack"],BZX:["Bonitos nep","Bonitos nei"],CGX:["Carángidos nep","Carangids nei"],DOX:["Dorados nep","Dolphinfishes nei"],MZZ:["Peces marinos nep","Marine fishes nei"],SKH:["Tiburones nep","Sharks nei"],SRX:["Rayas nep","Rays nei"],TUN:["Atunes nep","Tunas nei"]};
+const GN={BB:["Cañero (vara)","Bait boat"],GN:["Red de enmalle","Gillnet"],HL:["Línea de mano","Handline"],HP:["Arpón","Harpoon"],HS:["Red de playa","Haul seine"],LL:["Palangre","Longline"],PS:["Cerco","Purse seine"],RR:["Caña y carrete","Rod and reel"],TP:["Almadraba","Trap"],TR:["Curricán","Troll"],TW:["Arrastre","Trawl"],UN:["Sin clasificar","Unclassified"],LP:["Cañero (vara)","Pole and line"],HAR:["Arpón","Harpoon"],LHP:["Línea de mano","Handline"],LTL:["Curricán","Troll"],RG:["Recreativa","Recreational"],TX:["Arrastre","Trawl"],OTR:["Otras","Other"],UNK:["Desconocido","Unknown"]};
+const TY={L:["Desembarques (L)","Landings (L)"],DD:["Descartes muertos (DD)","Dead discards (DD)"]};
+const CI={BLZ:"Belize",BMU:"UK-Bermuda",CAN:"Canada",CHL:"Chile",CHN:"China PR",COL:"Colombia",CRI:"Costa Rica",CYM:"Cayman Islands",ECU:"Ecuador",ESP:"EU-España","EU (ESP)":"EU-España","FRA (PYF)":"France (French Polynesia)",GTM:"Guatemala",HND:"Honduras",JPN:"Japan",KOR:"Korea Rep",MEX:"Mexico",NIC:"Nicaragua",NLD:"EU-Netherlands",OTR:"Others",PAN:"Panama",PER:"Peru",PYF:"French Polynesia",SEN:"Senegal",SLV:"El Salvador",TWN:"Chinese Taipei",UNK:"Unknown",USA:"USA",VEN:"Venezuela",VUT:"Vanuatu"};
+const li=L2=>L2[L==="es"?0:1];
+let SCI={};
+const spName=c=>SPN[c]?li(SPN[c]):(SCI[c]||c);
+const gName=c=>GN[c]?li(GN[c]):c;
+const tyName=c=>TY[c]?li(TY[c]):c;
+const ciName=c=>CI[c]||c;
+
+const nf=n=>Number(n).toLocaleString(L==="es"?"es-VE":"en-US",{maximumFractionDigits:0});
+const C=i=>"var(--c"+((i%8)+1)+")";
+function el(tg,a,txt){const e=document.createElement(tg);for(const k in a||{})e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e}
+function ns(tg,a,txt){const e=document.createElementNS("http://www.w3.org/2000/svg",tg);for(const k in a||{})e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e}
+const tip=$("#tip");
+function hover(n,txt){n.addEventListener("mousemove",e=>{tip.textContent=txt;tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-220)+"px";tip.style.top=(e.clientY+14)+"px"});n.addEventListener("mouseleave",()=>tip.style.display="none")}
+
+/* datos */
+const D={};let tab="iccat";
+const S={iccat:{pais:"Venezuela",esp:"",arte:"",tipo:"",stock:"",y0:1950,y1:2024,grp:"especie"},ciat:{pais:"VEN",esp:"",arte:"",y0:1950,y1:2025,grp:"especie"},cmp:{pais:"Venezuela",esp:"YFT",y0:1970}};
+
+async function load(){
+  $("#msg").textContent=t("load");
+  try{
+    const g=async n=>{const r=await fetch(n);if(!r.ok)throw new Error(n);return r.json()};
+    const [a,b]=await Promise.all([g("data/iccat.json"),g("data/ciat.json")]);
+    D.iccat=a;D.ciat=b;a.especies.codigo.forEach((c,i)=>SCI[c]=a.especies.cientifico[i]);
+    S.iccat.y1=a.meta.anios[1];S.ciat.y1=b.meta.anios[1];
+    $("#msg").hidden=true;render();
+  }catch(e){$("#msg").textContent=t("fail")}
+}
+
+/* filtra y agrupa. f: {campo: valor-código}. Devuelve índices de filas */
+function rowsOf(db,f,y0,y1){
+  const R=db.rows,Dm=db.dims,n=R.t.length,out=[];
+  const want={};for(const k in f){if(f[k]==="")continue;const i=Dm[k].indexOf(f[k]);want[k]=i}
+  const yi0=Dm.anio.findIndex(y=>y>=y0),yi1=Dm.anio.length-1-[...Dm.anio].reverse().findIndex(y=>y<=y1);
+  for(let i=0;i<n;i++){const a=R.anio[i];if(a<yi0||a>yi1)continue;let ok=true;for(const k in want){if(R[k][i]!==want[k]){ok=false;break}}if(ok)out.push(i)}
+  return out}
+function sumBy(db,idx,key){const m=new Map(),R=db.rows,Dm=db.dims;for(const i of idx){const c=Dm[key][R[key][i]];m.set(c,(m.get(c)||0)+R.t[i])}return m}
+
+function opts(sel,vals,cur,allLabel){sel.textContent="";if(allLabel!==null)sel.append(el("option",{value:""},allLabel));vals.forEach(v=>{const o=el("option",{value:v[0]},v[1]);if(v[0]===cur)o.selected=true;sel.append(o)})}
+function field(label,node){const l=el("label");l.append(label,node);return l}
+function num(v,min,max,cb){const i=el("input",{type:"number",min,max,value:v,inputmode:"numeric"});i.addEventListener("change",()=>{let x=parseInt(i.value,10);if(isNaN(x))x=v;cb(Math.max(min,Math.min(max,x)))});return i}
+function sel(vals,cur,all,cb,label){const s=el("select",{"aria-label":label});opts(s,vals,cur,all);s.addEventListener("change",()=>cb(s.value));return s}
+
+/* gráficos */
+function stacked(host,cats,series){
+  const W=600,H=260,m={l:52,r:6,t:8,b:24},n=cats.length;
+  if(!n){host.append(el("p",{class:"empty"},t("none")));return}
+  const tot=cats.map((_,i)=>series.reduce((s,x)=>s+x.vals[i],0)),mx=Math.max(1,...tot)*1.08;
+  const s=ns("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":t("chartT")});
+  for(let i=0;i<=4;i++){const y=H-m.b-(H-m.b-m.t)*i/4;s.append(ns("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:"var(--line)"}),ns("text",{x:m.l-5,y:y+4,"text-anchor":"end"},nf(mx*i/4)))}
+  const bw=(W-m.l-m.r)/n,step=Math.max(1,Math.ceil(n/12));
+  cats.forEach((c,i)=>{let acc=0;const x=m.l+i*bw;
+    series.forEach((sr,j)=>{const v=sr.vals[i];if(!v)return;const h=(H-m.b-m.t)*v/mx,y=H-m.b-(H-m.b-m.t)*acc/mx-h;
+      const r=ns("rect",{x:x+bw*.1,y,width:Math.max(1,bw*.8),height:Math.max(.5,h),fill:C(j)});hover(r,`${c} · ${sr.name}: ${nf(v)} t`);s.append(r);acc+=v});
+    if(i%step===0)s.append(ns("text",{x:x+bw/2,y:H-7,"text-anchor":"middle"},c))});
+  host.append(s);legend(host,series)}
+function lines(host,cats,series){
+  const W=600,H=260,m={l:56,r:8,t:8,b:24},n=cats.length;
+  const mx=Math.max(1,...series.flatMap(s=>s.vals.filter(v=>v!==null)))*1.08;
+  const s=ns("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":t("cmpT")});
+  for(let i=0;i<=4;i++){const y=H-m.b-(H-m.b-m.t)*i/4;s.append(ns("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:"var(--line)"}),ns("text",{x:m.l-5,y:y+4,"text-anchor":"end"},nf(mx*i/4)))}
+  const X=i=>m.l+(W-m.l-m.r)*(n>1?i/(n-1):.5),Y=v=>H-m.b-(H-m.b-m.t)*v/mx,step=Math.max(1,Math.ceil(n/10));
+  series.forEach((sr,j)=>{const pts=sr.vals.map((v,i)=>v===null?null:X(i)+","+Y(v)).filter(Boolean);s.append(ns("polyline",{points:pts.join(" "),fill:"none",stroke:C(j),"stroke-width":2}));
+    sr.vals.forEach((v,i)=>{if(v===null)return;const c=ns("circle",{cx:X(i),cy:Y(v),r:n>40?2:3,fill:C(j)});hover(c,`${cats[i]} · ${sr.name}: ${nf(v)} t`);s.append(c)})});
+  cats.forEach((c,i)=>{if(i%step===0)s.append(ns("text",{x:X(i),y:H-7,"text-anchor":"middle"},c))});
+  host.append(s);legend(host,series)}
+function legend(host,series){const lg=el("div",{class:"legend"});series.forEach((sr,j)=>{const d=el("span"),i=el("i");i.style.background=C(j);d.append(i,sr.name);lg.append(d)});host.append(lg)}
+function hbars(host,items){const mx=Math.max(1,...items.map(x=>x.v));items.forEach(x=>{const r=el("div",{class:"hb"}),n=el("span",{class:"n",title:x.n},x.n),tr=el("span",{class:"t"}),b=el("i"),v=el("span",{class:"v"},nf(x.v));b.style.width=(100*x.v/mx).toFixed(1)+"%";tr.append(b);r.append(n,tr,v);host.append(r)})}
+function card(title,sub){const c=el("section",{class:"card"});c.append(el("h2",{},title));if(sub)c.append(el("p",{class:"sub"},sub));return c}
+function kpi(lbl,val,small){const k=el("div",{class:"kpi"});k.append(el("span",{},lbl),el("b",{},val));if(small)k.append(el("small",{},small));return k}
+
+/* vista de una base */
+function viewDB(key){
+  const db=D[key],st=S[key],P=$("#panel"),Dm=db.dims,isI=key==="iccat";
+  const paises=Dm.bandera.map(c=>[c,isI?c:ciName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  const f=el("div",{class:"filters"});
+  f.append(field(t("country"),sel(paises,st.pais,t("allC"),v=>{st.pais=v;render()},t("country"))));
+  const base={bandera:st.pais};
+  const espIdx=rowsOf(db,base,st.y0,st.y1),espTot=sumBy(db,espIdx,"especie");
+  const esps=[...espTot.entries()].sort((a,b)=>b[1]-a[1]).map(([c])=>[c,c+" · "+spName(c)]);
+  f.append(field(t("species"),sel(esps,st.esp,t("all"),v=>{st.esp=v;render()},t("species"))));
+  f.append(field(t("gear"),sel(Dm.arte.map(c=>[c,gName(c)]),st.arte,t("all"),v=>{st.arte=v;render()},t("gear"))));
+  if(isI){f.append(field(t("type"),sel(Dm.tipo.map(c=>[c,tyName(c)]),st.tipo,t("all"),v=>{st.tipo=v;render()},t("type"))));
+    f.append(field(t("stock"),sel(Dm.stock.map(c=>[c,c]),st.stock,t("all"),v=>{st.stock=v;render()},t("stock"))))}
+  const a0=db.meta.anios[0],a1=db.meta.anios[1];
+  f.append(field(t("from"),num(st.y0,a0,a1,v=>{st.y0=Math.min(v,st.y1);render()})),field(t("to"),num(st.y1,a0,a1,v=>{st.y1=Math.max(v,st.y0);render()})));
+  f.append(field(t("groupBy"),sel([["especie",t("bySp")],["arte",t("byGear")]],st.grp,null,v=>{st.grp=v;render()},t("groupBy"))));
+  P.append(f);
+  const filt={bandera:st.pais,especie:st.esp,arte:st.arte};if(isI){filt.tipo=st.tipo;filt.stock=st.stock}
+  const idx=rowsOf(db,filt,st.y0,st.y1);
+  if(!idx.length){P.append(el("p",{class:"empty"},t("none")));return}
+  const R=db.rows,byY=sumBy(db,idx,"anio"),tot=[...byY.values()].reduce((a,b)=>a+b,0);
+  const yrs=[...byY.keys()].sort((a,b)=>a-b),ly=yrs[yrs.length-1];
+  const bySp=[...sumBy(db,idx,"especie").entries()].sort((a,b)=>b[1]-a[1]);
+  const k=el("div",{class:"kpis"});
+  k.append(kpi(t("total"),nf(tot)+" t",`${st.y0}–${st.y1}`),kpi(t("last"),nf(byY.get(ly))+" t",String(ly)),kpi(t("nsp"),String(bySp.length)),kpi(t("top"),spName(bySp[0][0]),nf(bySp[0][1])+" t"));
+  P.append(k);
+  /* barras apiladas */
+  const g=st.grp,grpTot=[...sumBy(db,idx,g).entries()].sort((a,b)=>b[1]-a[1]),topK=grpTot.slice(0,6).map(x=>x[0]);
+  const cats=[];for(let y=yrs[0];y<=ly;y++)cats.push(y);
+  const ser=topK.map(c=>({c,name:g==="especie"?spName(c):gName(c),vals:cats.map(()=>0)}));
+  const oth={name:t("others"),vals:cats.map(()=>0)};
+  for(const i of idx){const y=Dm.anio[R.anio[i]],ci=cats.indexOf(y),c=Dm[g][R[g][i]],s=ser.find(x=>x.c===c);(s||oth).vals[ci]+=R.t[i]}
+  if(grpTot.length>6)ser.push(oth);
+  const c1=card(t("chartT"),`${t("chartS")} ${g==="especie"?t("bySp").toLowerCase():t("byGear").toLowerCase()}`);stacked(c1,cats,ser);P.append(c1);
+  const g2=el("div",{class:"grid2"});
+  const c2=card(t("rankSp"),t("rankS"));hbars(c2,bySp.slice(0,10).map(([c,v])=>({n:c+" · "+spName(c),v})));
+  const c3=card(t("rankG"),t("rankS"));hbars(c3,[...sumBy(db,idx,"arte").entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([c,v])=>({n:gName(c),v})));
+  g2.append(c2,c3);P.append(g2);
+  /* tabla y CSV */
+  const agg=new Map();
+  for(const i of idx){const kk=R.anio[i]+"|"+R.bandera[i]+"|"+R.especie[i]+"|"+R.arte[i];agg.set(kk,(agg.get(kk)||0)+R.t[i])}
+  const rows=[...agg.entries()].map(([kk,v])=>{const p=kk.split("|").map(Number);return [Dm.anio[p[0]],Dm.bandera[p[1]],Dm.especie[p[2]],Dm.arte[p[3]],Math.round(v*10)/10]}).sort((a,b)=>b[0]-a[0]||b[4]-a[4]);
+  const c4=card(t("tableT"),t("tableS"));
+  const btn=el("button",{type:"button"},t("csv"));btn.addEventListener("click",()=>downloadCSV(key,rows));c4.append(btn);
+  const tw=el("div",{class:"tw",tabindex:"0"}),tb=el("table"),th=el("tr");
+  [t("year"),t("country"),t("species"),t("gear"),"t"].forEach((h,i)=>th.append(el("th",i===4?{class:"n",scope:"col"}:{scope:"col"},h)));
+  const thead=el("thead");thead.append(th);tb.append(thead);const body=el("tbody");
+  rows.slice(0,400).forEach(r=>{const tr=el("tr");tr.append(el("td",{},String(r[0])),el("td",{},isI?r[1]:ciName(r[1])),el("td",{},r[2]+" · "+spName(r[2])),el("td",{},gName(r[3])),el("td",{class:"n"},nf(r[4])));body.append(tr)});
+  tb.append(body);tw.append(tb);c4.append(tw);P.append(c4)}
+
+function downloadCSV(key,rows){
+  const head=["year","flag","species","species_name","gear","gear_name","t"];
+  const q=v=>/[",\n;]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  const lines=[head.join(",")].concat(rows.map(r=>[r[0],r[1],r[2],SPN[r[2]]?SPN[r[2]][1]:(SCI[r[2]]||""),r[3],GN[r[3]]?GN[r[3]][1]:"",r[4]].map(q).join(",")));
+  const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=el("a",{href:URL.createObjectURL(blob),download:key+"_catch_"+(S[key].pais||"all").replace(/[^A-Za-z0-9]+/g,"_")+".csv"});document.body.append(a);a.click();a.remove()}
+
+/* comparar */
+function viewCmp(){
+  const st=S.cmp,P=$("#panel"),I=D.iccat,Cc=D.ciat;
+  const ciByName={};Cc.dims.bandera.forEach(c=>{ciByName[ciName(c)]=(ciByName[ciName(c)]||[]).concat(c)});
+  const both=I.dims.bandera.filter(n=>ciByName[n]).sort();
+  const f=el("div",{class:"filters"});
+  f.append(field(t("country"),sel(both.map(n=>[n,n]),st.pais,t("allC"),v=>{st.pais=v;render()},t("country"))));
+  const common=["YFT","SKJ","BET","ALB","SWO","BUM","SFA"].filter(c=>I.dims.especie.includes(c)&&Cc.dims.especie.includes(c));
+  f.append(field(t("species"),sel(common.map(c=>[c,c+" · "+spName(c)]),st.esp,null,v=>{st.esp=v;render()},t("species"))));
+  f.append(field(t("from"),num(st.y0,1950,2025,v=>{st.y0=v;render()})));
+  P.append(f);
+  const y1=Math.max(I.meta.anios[1],Cc.meta.anios[1]),cats=[];for(let y=st.y0;y<=y1;y++)cats.push(y);
+  const serie=(db,flags)=>{const v=cats.map(()=>0);const fl=flags?flags.map(x=>db.dims.bandera.indexOf(x)):null,e=db.dims.especie.indexOf(st.esp);
+    for(let i=0;i<db.rows.t.length;i++){if(db.rows.especie[i]!==e)continue;if(fl&&!fl.includes(db.rows.bandera[i]))continue;const y=db.dims.anio[db.rows.anio[i]],ci=y-st.y0;if(ci>=0&&ci<cats.length)v[ci]+=db.rows.t[i]}
+    return v.map((x,i)=>(cats[i]<db.meta.anios[0]||cats[i]>db.meta.anios[1])?null:x)};
+  const fI=st.pais?[st.pais]:null,fC=st.pais?ciByName[st.pais]:null;
+  const sI=serie(I,fI),sC=serie(Cc,fC);
+  const k=el("div",{class:"kpis"});
+  const sum=a=>a.reduce((x,y)=>x+(y||0),0);
+  k.append(kpi("ICCAT",nf(sum(sI))+" t",`${st.y0}–${I.meta.anios[1]}`),kpi(t("tabC").split(" ")[0],nf(sum(sC))+" t",`${st.y0}–${Cc.meta.anios[1]}`));
+  P.append(k);
+  const c=card(t("cmpT")+": "+spName(st.esp)+(st.pais?" · "+st.pais:""),t("cmpS"));
+  lines(c,cats,[{name:"ICCAT",vals:sI},{name:L==="es"?"CIAT":"IATTC",vals:sC}]);
+  c.append(el("p",{class:"sub"},t("cmpNote")));P.append(c)}
+
+function render(){
+  document.documentElement.lang=L;document.title=t("title");$("#title").textContent=t("title");$("#intro").textContent=t("intro");
+  $("#lang").textContent=L==="es"?"EN":"ES";
+  const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+  $("#theme").textContent=dark?t("light"):t("dark");
+  const lab={iccat:"tabI",ciat:"tabC",cmp:"tabX"};
+  document.querySelectorAll("#tabs button").forEach(b=>{b.textContent=t(lab[b.dataset.tab]);b.setAttribute("aria-selected",String(b.dataset.tab===tab))});
+  if(!D.iccat)return;
+  const P=$("#panel");P.textContent="";
+  if(tab==="cmp")viewCmp();else viewDB(tab);
+  $("#foot").innerHTML=T[L].foot(D.iccat.meta,D.ciat.meta)}
+
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;render()});
+$("#tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const bs=[...document.querySelectorAll("#tabs button")],i=bs.findIndex(b=>b.dataset.tab===tab),n=bs[(i+(e.key==="ArrowRight"?1:bs.length-1))%bs.length];tab=n.dataset.tab;render();n.focus()});
+$("#lang").addEventListener("click",()=>{L=L==="es"?"en":"es";render()});
+$("#theme").addEventListener("click",()=>{const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"light":"dark";render()});
+render();load();
+</script>
+</body>
+</html>
