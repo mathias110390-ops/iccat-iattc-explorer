@@ -78,3 +78,7 @@ docs/index.html        the page (no external libraries)
 docs/data/iccat.json   ICCAT Task 1 summarised (about 1.2 MB)
 docs/data/ciat.json    IATTC catch by flag and gear (about 0.2 MB)
 ```
+
+## License
+
+Code released under the MIT License (see LICENSE). The data in docs/data come from ICCAT and IATTC and keep their own terms (see "Terms of use and how to cite").
